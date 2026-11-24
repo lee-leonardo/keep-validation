@@ -13,6 +13,9 @@ KEEP_PROFILE = {
     "path_source": "closure",
     "on_unmapped": "empty",
 }
+# Verbatim PyHealth error texts that carry no private values. The exact-match
+# coupling is deliberate: this harness only runs the pinned PyHealth revision,
+# so the strings cannot drift without a deliberate pin update.
 SAFE_MIMIC_TASK_ERRORS = {
     "MIMIC contains conflicting admission timestamps",
     "MIMIC diagnosis is missing its occurrence identity",
@@ -82,8 +85,16 @@ def aggregate(patients, rollup, icd_mapper, concept_ids):
 
 
 def run(paths, vocabulary_release, event_delimiter, profile):
+    """Run the diagnosis-only OMOP path and count patient pairs."""
     rollup, mapper, concept_ids, graph_ids = load_pyhealth(paths["athena_directory"], profile)
-    from pyhealth.processors import UnmappedCodeError
+    try:
+        # The vocabulary load proved PyHealth is present; this pin adds the
+        # processor exception that reports aggregate unmapped-code failures.
+        from pyhealth.processors import UnmappedCodeError
+    except ImportError:
+        raise ValueError(
+            "The selected PyHealth checkout does not provide the KEEP roll-up API"
+        ) from None
 
     patients = load_patients(paths["condition_occurrence"], event_delimiter)
     try:
@@ -97,15 +108,22 @@ def run(paths, vocabulary_release, event_delimiter, profile):
     }
 
 
-def run_mimic(mimic_root, athena_directory, *, version, vocabulary_release, cache_dir):
+def run_mimic(mimic_root, athena_directory, *, version, vocabulary_release, cache_dir, num_workers=1):
     """Run the PyHealth KEEP task and produce a sparse patient-count report."""
     vocabulary, rollup, concept_ids, graph_ids = load_keep_rollup(
         athena_directory, KEEP_PROFILE
     )
-    from pyhealth.graph.cooccurrence import build_cooccurrence
-    from pyhealth.tasks import KeepConditionHistoryTask
+    try:
+        # The vocabulary load proved PyHealth is present; these pins add the
+        # MIMIC task itself and its CPU sparse counter.
+        from pyhealth.graph.cooccurrence import build_cooccurrence
+        from pyhealth.tasks import KeepConditionHistoryTask
 
-    from .mimic import load_mimic_dataset
+        from .mimic import load_mimic_dataset
+    except ImportError:
+        raise ValueError(
+            "The selected PyHealth checkout does not provide the KEEP task APIs"
+        ) from None
 
     stage = "initializing the Athena ICD mapper"
     try:
@@ -113,7 +131,9 @@ def run_mimic(mimic_root, athena_directory, *, version, vocabulary_release, cach
             mimic_version=version, vocabulary=vocabulary, vocabulary_release=vocabulary_release
         )
         stage = "opening the MIMIC reader"
-        dataset = load_mimic_dataset(mimic_root, version=version, cache_dir=cache_dir)
+        dataset = load_mimic_dataset(
+            mimic_root, version=version, cache_dir=cache_dir, num_workers=num_workers
+        )
         stage = "building MIMIC patient histories"
         histories = dataset.set_task(task)
         stage = "counting MIMIC co-occurrences"

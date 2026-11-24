@@ -27,10 +27,19 @@ and explicit generated fixture files.
 
 Use Python 3.12 with PyHealth installed from the checkout selected in
 [`comparison.example.toml`](comparison.example.toml). The example pins PyHealth
-to `46261db82f68ecd5820c204f333f288a6720ce13` and KEEP to released base
-`89cb4823212d1a89cd57bb717731b68e7f10c789`. The KEEP checkout must also contain
-the fork-local `keep_reference` implementation; the released base alone does
-not provide it. Working-source fingerprints are recorded in every run.
+to `46261db82f68ecd5820c204f333f288a6720ce13` and KEEP to
+`2f1ab017035171b6bab4cdd4c9001fc6770ef337`, the head of
+[lee-leonardo/keep#1](https://github.com/lee-leonardo/keep/pull/1). That pull
+request adds the fork-local `keep_reference` implementation on top of the
+released KEEP base `89cb4823212d1a89cd57bb717731b68e7f10c789`; the released
+base alone does not provide it. The pinned KEEP revision must equal the
+checkout's `HEAD`, and the harness records source-file, working-tree diff and
+untracked-file hashes in every run, so a divergent copy is rejected.
+
+PyHealth is open source, and its pinned revision is a work-in-progress state
+rather than a released version; it is being prepared for merge upstream.
+<!-- TODO(pyhealth): link the public PyHealth fork or pull request once the
+     integration is published. -->
 
 The current example uses `../PyHealth-worktrees/keep-cooccurrence` and `../keep`.
 Edit an explicitly selected local config when your checkouts are elsewhere.
@@ -53,9 +62,12 @@ uv --cache-dir .uv-cache pip install \
 ```
 
 The environment also needs `nbclient`, `nbformat`, `nbconvert`, NumPy, pandas,
-Matplotlib and NetworkX. The existing PyHealth environment used for validation
-supplies these. The separate notebook lock captures the kernel-only packages;
-it is not a complete standalone environment lock.
+Matplotlib and NetworkX. The separate notebook lock captures the kernel-only
+packages; it is not a complete standalone environment lock. Capture the
+complete environment locally with `uv pip freeze --python <the configured
+Python> > requirements-environment.lock`; that record is intentionally not
+published yet. The harness also records the runtime package versions in every
+comparison run.
 
 The notebook includes side-by-side tables and graphs, count heatmaps, editable
 patient/diagnosis/concept selections, a diagnosis-to-count trace, current
@@ -105,6 +117,9 @@ PYTHONPATH="$pyhealth_checkout" "$pyhealth_checkout/.venv/bin/python" -B \
   `PATIENTS.csv.gz`, `ADMISSIONS.csv.gz`, `DIAGNOSES_ICD.csv.gz`, and
   `ICUSTAYS.csv.gz`. Both readers also accept the corresponding uncompressed
   CSVs.
+- `--num-workers N` (default: 1) sets the Dask worker count for MIMIC table
+  loading. Raise it for a large cohort on a private machine; the count does
+  not affect the produced report.
 - The Athena directory contains the tab-separated `CONCEPT.csv`,
   `CONCEPT_RELATIONSHIP.csv`, and `CONCEPT_ANCESTOR.csv`. Use the actual
   vocabulary release as the label. It contributes to the task cache key

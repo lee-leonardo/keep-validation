@@ -32,6 +32,106 @@ def load_config(path):
     return config
 
 
+def _read_side_bundle(side, directory, config):
+    """Read a produced bundle and enforce its side and input identity."""
+    bundle = read_bundle(directory)
+    manifest = bundle["manifest"]
+    if manifest.get("side") != side or manifest.get("inputs") != config["input_digests"]:
+        raise ValueError("Bundle side or consumed-input identity mismatch")
+    return bundle
+
+
+def _run_pyhealth(config, output):
+    """Export the PyHealth bundle with the pinned adapter."""
+    from .pyhealth_adapter import build
+
+    build(config, output / "pyhealth")
+    return _read_side_bundle("pyhealth", output / "pyhealth", config)
+
+
+def _run_keep(config, output):
+    """Run the sibling KEEP process and return (implementation, bundle).
+
+    A missing reference entry point is a coverage outcome, not an error;
+    execution failures raise and are reported by the caller.
+    """
+    library = config["keep"]
+    identity = checkout_identity(
+        library["checkout"], library["revision"], "keep_reference"
+    )
+    if not (library["checkout"] / "keep_reference" / "__main__.py").is_file():
+        return {"status": "missing_reference", "source": identity}, None
+    inputs = Path(config["inputs"]["directory"])
+    # JSON request follows the observed sibling API. It contains local paths,
+    # so it stays separate from the public bundles.
+    request = output / "keep-request.local.json"
+    write_json(
+        request,
+        {
+            "schema_version": "keep-reference-config-v1",
+            "inputs": {
+                name.removesuffix(".csv"): str((inputs / name).absolute())
+                for name in INPUT_FILES
+            },
+            "settings": config["settings"],
+            "expected_keep_head": library["revision"],
+            "vocabulary_release": VERSION,
+            "fixture_version": VERSION,
+        },
+    )
+    request.chmod(0o600)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("PYTHONPATH", "PYTHONHOME")
+    }
+    env["PYTHONHASHSEED"] = "0"
+    result = subprocess.run(
+        [
+            str(library["python"]),
+            "-B",
+            "-m",
+            "keep_reference",
+            "build",
+            "--config",
+            str(request),
+            "--output",
+            str(output / "keep"),
+        ],
+        cwd=library["checkout"],
+        env=env,
+        capture_output=True,
+        timeout=180,
+        check=False,
+    )
+    # Never echo sibling stdout/stderr; it may contain paths/records.
+    if result.returncode:
+        raise RuntimeError("Sibling reference process failed")
+    bundle = _read_side_bundle("keep", output / "keep", config)
+    manifest = bundle["manifest"]
+    actual = manifest["implementation"]
+    if (
+        actual["checkout_head"] != identity["revision"]
+        or actual["source_files"] != identity["source_hashes"]
+        or actual["relevant_diff_sha256"] != identity["diff_sha256"]
+        or any(
+            identity["source_hashes"].get(k) != v
+            for k, v in actual["executed_source_files"].items()
+        )
+    ):
+        raise ValueError("Reference executed-source identity mismatch")
+    if (
+        checkout_identity(library["checkout"], library["revision"], "keep_reference")
+        != identity
+    ):
+        raise ValueError("Reference source changed during execution")
+    manifest["source"] = {
+        **identity,
+        "executed_source_hashes": actual["executed_source_files"],
+    }
+    return {"status": "produced", "source": manifest["source"]}, bundle
+
+
 def run(config_path, output):
     config = load_config(config_path)
     output = Path(output).absolute()
@@ -70,96 +170,16 @@ def run(config_path, output):
     for side in ("pyhealth", "keep"):
         try:
             if side == "pyhealth":
-                from .pyhealth_adapter import build
-
-                build(config, output / side)
+                bundles[side] = _run_pyhealth(config, output)
+                summary["implementations"][side] = {
+                    "status": "produced",
+                    "source": bundles[side]["manifest"]["source"],
+                }
             else:
-                library = config["keep"]
-                identity = checkout_identity(
-                    library["checkout"], library["revision"], "keep_reference"
-                )
-                summary["implementations"][side] = {"source": identity}
-                if not (
-                    library["checkout"] / "keep_reference" / "__main__.py"
-                ).is_file():
-                    summary["implementations"][side]["status"] = "missing_reference"
-                    continue
-                # JSON request follows the observed sibling API.
-                # It contains local paths, so keep it separate from public bundles.
-                request = output / "keep-request.local.json"
-                write_json(
-                    request,
-                    {
-                        "schema_version": "keep-reference-config-v1",
-                        "inputs": {
-                            name.removesuffix(".csv"): str((inputs / name).absolute())
-                            for name in INPUT_FILES
-                        },
-                        "settings": config["settings"],
-                        "expected_keep_head": library["revision"],
-                        "vocabulary_release": VERSION,
-                        "fixture_version": VERSION,
-                    },
-                )
-                request.chmod(0o600)
-                env = {
-                    k: v
-                    for k, v in os.environ.items()
-                    if k not in ("PYTHONPATH", "PYTHONHOME")
-                }
-                env["PYTHONHASHSEED"] = "0"
-                result = subprocess.run(
-                    [
-                        str(library["python"]),
-                        "-B",
-                        "-m",
-                        "keep_reference",
-                        "build",
-                        "--config",
-                        str(request),
-                        "--output",
-                        str(output / side),
-                    ],
-                    cwd=library["checkout"],
-                    env=env,
-                    capture_output=True,
-                    timeout=180,
-                    check=False,
-                )
-                # Never echo sibling stdout/stderr; it may contain paths/records.
-                if result.returncode:
-                    raise RuntimeError("Sibling reference process failed")
-            bundles[side] = read_bundle(output / side)
-            m = bundles[side]["manifest"]
-            if m.get("side") != side or m.get("inputs") != config["input_digests"]:
-                raise ValueError("Bundle side or consumed-input identity mismatch")
-            if side == "keep":
-                actual = m["implementation"]
-                if (
-                    actual["checkout_head"] != identity["revision"]
-                    or actual["source_files"] != identity["source_hashes"]
-                    or actual["relevant_diff_sha256"] != identity["diff_sha256"]
-                    or any(
-                        identity["source_hashes"].get(k) != v
-                        for k, v in actual["executed_source_files"].items()
-                    )
-                ):
-                    raise ValueError("Reference executed-source identity mismatch")
-                if (
-                    checkout_identity(
-                        library["checkout"], library["revision"], "keep_reference"
-                    )
-                    != identity
-                ):
-                    raise ValueError("Reference source changed during execution")
-                m["source"] = {
-                    **identity,
-                    "executed_source_hashes": actual["executed_source_files"],
-                }
-            summary["implementations"][side] = {
-                "status": "produced",
-                "source": m["source"],
-            }
+                (
+                    summary["implementations"][side],
+                    bundles[side],
+                ) = _run_keep(config, output)
         except Exception as error:  # noqa: BLE001 -- Preserve other-stage diagnostics after dependency errors.
             bundles[side] = None
             summary["implementations"][side] = {

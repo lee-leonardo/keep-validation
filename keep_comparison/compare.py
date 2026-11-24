@@ -32,6 +32,8 @@ def keyed(rows, keys, fields):
 
 def canonical(bundle, boundary):
     """Normalize representation only; never intersect universes or fix values."""
+    # TODO: split this dispatcher into one canonical_* function per boundary
+    # if it ever grows beyond the current four flat, fully tested branches.
     m, a = bundle["manifest"], bundle["artifacts"]
     patients = unique(m["patient_ids"])
     if any(not isinstance(p, str) or not p for p in patients):
