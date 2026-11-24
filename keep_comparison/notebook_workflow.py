@@ -37,7 +37,7 @@ def write_local_config(path, base, inputs):
 
 
 def regression_suite(config_path, directory):
-    """Repeat the exact two mapping cases from review using current sources."""
+    """Recompute the two mapping regression cases with current sources."""
     base = load_config(config_path)
     directory = Path(directory)
     directory.mkdir(mode=0o700)

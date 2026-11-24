@@ -36,10 +36,18 @@ def load_config(config_path):
         if delimiter not in (",", "\t"):
             raise ValueError("event_delimiter must be a comma or a tab")
         profile = config["rollup"]
-        if not isinstance(profile, dict) or set(profile) != {
+        if not isinstance(profile, dict):
+            raise ValueError("The rollup section must hold the five KEEP options")
+        keys = set(profile)
+        expected = {
             "max_depth", "include_root", "target_policy", "path_source", "on_unmapped",
-        }:
-            raise ValueError("Set all five KEEP rollup options in the local configuration")
+        }
+        if keys != expected:
+            raise ValueError(
+                "KEEP rollup options mismatch: set "
+                + (", ".join(sorted(expected - keys)) or "nothing")
+                + "; remove " + (", ".join(sorted(keys - expected)) or "nothing")
+            )
         output = config_path.parent / configured_text(config["output"], "report")
     except (KeyError, AttributeError, TypeError):
         raise ValueError("Configuration sections or settings are invalid") from None
@@ -64,7 +72,9 @@ def write_report(output, report):
             try:
                 temp_path.unlink()
             except OSError:
-                raise ValueError("Could not remove a temporary report from the output directory") from None
+                # Best effort: a leftover 0600 temporary file must never mask
+                # the error that explains the run's actual outcome.
+                pass
 
 
 def main(argv=None):
@@ -76,23 +86,31 @@ def main(argv=None):
     parser.add_argument("--athena-directory", type=Path, help="Athena vocabulary folder")
     parser.add_argument("--vocabulary-release", help="Athena release label for the task cache and report")
     parser.add_argument("--cache-dir", type=Path, help="Private directory for PyHealth event and task caches")
+    parser.add_argument(
+        "--num-workers", type=int, help="Dask workers for MIMIC loading (default: 1)"
+    )
     parser.add_argument("--report", type=Path, help="New JSON report file in an existing private directory")
     args = parser.parse_args(argv)
-    mimic_options = {
+    required_mimic = {
         "--athena-directory": args.athena_directory,
         "--vocabulary-release": args.vocabulary_release,
         "--cache-dir": args.cache_dir,
         "--report": args.report,
     }
     if args.config is not None:
-        if args.mimic_version is not None or any(value is not None for value in mimic_options.values()):
-            parser.error("MIMIC options require --mimic-root")
+        if any(
+            value is not None
+            for value in (args.mimic_version, args.num_workers, *required_mimic.values())
+        ):
+            parser.error("MIMIC options cannot be combined with --config")
     else:
-        missing = [flag for flag, value in mimic_options.items() if value is None]
+        missing = [flag for flag, value in required_mimic.items() if value is None]
         if missing:
             parser.error("--mimic-root requires " + ", ".join(missing))
         if not args.vocabulary_release.strip():
             parser.error("--vocabulary-release must be a nonempty release label")
+        if args.num_workers is not None and args.num_workers < 1:
+            parser.error("--num-workers must be a positive integer")
 
     # PyHealth logs private input and cache paths during loading.
     logging.getLogger("pyhealth.medcode.omop").setLevel(logging.WARNING)
@@ -113,6 +131,7 @@ def main(argv=None):
                 version=args.mimic_version or 4,
                 vocabulary_release=args.vocabulary_release,
                 cache_dir=args.cache_dir,
+                num_workers=args.num_workers or 1,
             )
         write_report(output, report)
     except ValueError as error:

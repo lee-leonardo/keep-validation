@@ -11,4 +11,8 @@ revision = "46261db82f68ecd5820c204f333f288a6720ce13"
 [keep]
 checkout = "../keep"
 python = "../keep/.venv-preprocessing/bin/python"
-revision = "89cb4823212d1a89cd57bb717731b68e7f10c789"
+# Head of https://github.com/lee-leonardo/keep/pull/1, which adds the
+# keep_reference implementation on top of the released KEEP base
+# 89cb4823212d1a89cd57bb717731b68e7f10c789. The harness requires this pin to
+# equal the checkout's HEAD.
+revision = "2f1ab017035171b6bab4cdd4c9001fc6770ef337"
