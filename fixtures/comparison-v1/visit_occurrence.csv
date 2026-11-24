@@ -1,0 +1,2 @@
+visit_occurrence_id,person_id,visit_start_datetime,visit_end_datetime
+v1,p1,2020-01-01 00:00:00,2020-01-04 00:00:00

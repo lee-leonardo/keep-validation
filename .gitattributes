@@ -1,0 +1,2 @@
+# Preserve generated input bytes/checksums. Empty TSV fields end in tabs.
+fixtures/comparison-v1/*.csv -text -whitespace
