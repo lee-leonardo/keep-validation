@@ -58,23 +58,26 @@ than a released version; it is being prepared for merge upstream.
 <!-- TODO(pyhealth): link the public PyHealth fork or pull request once the
      integration is published. -->
 
-The KEEP reference is the fork-local `keep_reference` implementation from
-[lee-leonardo/keep#1](https://github.com/lee-leonardo/keep/pull/1). The
-released KEEP base `89cb4823212d1a89cd57bb717731b68e7f10c789` does not provide
-it; the pull request adds it on top. The example pins the pull request head
-`2f1ab017035171b6bab4cdd4c9001fc6770ef337`, and the pinned revision must equal
-the sibling checkout's `HEAD`. The harness records the checkout's source-file
-hashes, the working-tree diff digest against `HEAD`, and the untracked-file
-hashes, so a partial or divergent copy of `keep_reference` is rejected.
+The KEEP reference is the fork-local `keep_reference` implementation on
+`lee-leonardo/keep`, branch `codex/keep-preprocessing-reference`.
+The GitHub branch is the source of truth when refreshing the checkout.
+The example selects its 2026-11-24 head
+`2f1ab017035171b6bab4cdd4c9001fc6770ef337` in `.references/keep`.
+See the [setup and refresh commands](../README.md#run-the-notebook-and-comparisons).
 
-The public example assumes the two sibling checkouts at the configured paths.
-Paths in `comparison.example.toml` resolve against that file.
-There is no checkout search, automatic clone, runtime source patch or branch
-operation. Both selected library directories must be their own Git roots,
-at the configured SHA. Imported PyHealth must resolve to that exact checkout.
-The harness records source-file hashes, relevant diff hashes, untracked source
-hashes, dependency-file hashes, Python/package versions, and input checksums.
-Both source identities are checked again after computation.
+Paths in `comparison.example.toml` resolve against that file. KEEP defaults
+to the running Python interpreter; an explicit `[keep].python` remains
+supported. No checkout search, automatic clone, runtime patch or branch
+operation happens during comparison. The selected checkouts must be their
+own Git roots at the configured revisions, and imported PyHealth must resolve
+to the selected checkout.
+
+Source revisions and hashes are execution records, not evidence of output
+parity. Modified sources are permitted and recorded, provided they stay
+stable during execution. The actual evidence is the four exact output
+comparisons, independent input consumption, hand-derived expectations and
+negative controls. Input digests, fixed fixture seeds, hash seeds and matched
+settings remain controlled. Author-artifact parity is a separate claim.
 
 The comparison input API requires the generated `fixtures/comparison-v1` and
 its fixture marker. It does not discover private configs, inputs, caches or
@@ -112,21 +115,17 @@ coverage by this required baseline comparator.
 
 ## Run the headless comparison
 
-Create a Python 3.12 environment and install the explicitly selected local
-PyHealth checkout editable into it; no additional `PYTHONPATH` for a library
-is then needed. The example configuration pins KEEP to
-`2f1ab017035171b6bab4cdd4c9001fc6770ef337` and PyHealth to
-`46261db82f68ecd5820c204f333f288a6720ce13`.
-Use that environment's Python for the harness, the notebook kernel and
-`execute_notebook`. The `keep_etl` commands in the README instead set
-`PYTHONPATH` to the selected checkout; they require no editable install
-because `keep_etl` resolves PyHealth at run time.
+Run `uv sync --locked` once to create the project-owned Python 3.12
+environment. PyHealth is installed editable from the explicitly selected
+checkout in `pyproject.toml`. The harness, KEEP subprocess, ETL entry points
+and notebook kernel use this environment. No sibling virtual environment or
+library `PYTHONPATH` is needed.
 
 From the KEEP ETL root:
 
 ```sh
 MPLCONFIGDIR=.matplotlib-cache \
-../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python -B -m keep_comparison \
+uv run --locked python -B -m keep_comparison \
   --config comparison.example.toml --output NEW_SYNTHETIC_RUN
 ```
 
@@ -134,7 +133,7 @@ To generate a separate fresh fixture, then select it in a local comparison
 config:
 
 ```sh
-../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python -B -m keep_comparison \
+uv run --locked python -B -m keep_comparison \
   --generate-fixture --output NEW_GENERATED_FIXTURE
 ```
 
@@ -178,34 +177,15 @@ settings, producer/consumer coverage, four structures and differences, native
 axes, a diagnosis-to-count trace, policy discriminators, a negative control,
 literal assertions, and claim limits.
 
-Install notebook-only dependencies under this ETL root, leaving the sibling
-environment unchanged:
+Notebook dependencies are included in `pyproject.toml` and `uv.lock`.
+`execute_notebook` creates a temporary kernel specification using the current
+Python executable, with `PYTHONHASHSEED=0` and no dependency overlay. It runs
+from the project root, records the runtime and removes the temporary kernel
+specification. It does not register a global kernel. For interactive work,
+use `uv run --locked jupyter lab` and select its Python 3 kernel.
 
 ```sh
-uv --cache-dir .uv-cache pip install \
-  --python ../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python \
-  --target .notebook-runtime -r requirements-notebook.lock
-```
-
-The comparison environment must additionally supply `nbclient`, `nbformat`,
-NumPy, pandas, Matplotlib, NetworkX and `nbconvert` for the presentation and
-HTML export; the harness records their runtime versions in the comparison
-provenance. Capture the complete environment locally with
-
-```sh
-uv pip freeze --python ../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python \
-  > requirements-environment.lock
-```
-
-That file is deliberately not published yet; regenerate it against the
-configured environment for an exact local record.
-`execute_notebook` creates a temporary workspace kernel specification with the
-current Python executable, setting `PYTHONPATH` only for notebook dependencies
-in `.notebook-runtime`. It runs from the ETL root, records the runtime, and
-removes the temporary kernel spec. It does not register a global kernel.
-
-```sh
-../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python -B \
+uv run --locked python -B \
   -m keep_comparison.execute_notebook --config comparison.example.toml \
   --run-output ANOTHER_NEW_SYNTHETIC_RUN \
   --output notebooks/ANOTHER_EXECUTED_NOTEBOOK.ipynb
@@ -229,7 +209,7 @@ Run the existing and comparison synthetic suites with:
 
 ```sh
 MPLCONFIGDIR=.matplotlib-cache \
-../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python -B \
+uv run --locked python -B \
   -m unittest discover -s tests -v
 ```
 
@@ -239,6 +219,11 @@ target, an integer count and an ID/value association. Tests verify honest
 independent row/column permutations, full coverage, duplicate axes/records,
 checksum failure, unknown settings and missing/shared reference lineage.
 The real adapter is checked against hand-derived graph/target/count examples.
+CLI regressions verify worker-option validation, default and explicit worker
+forwarding, exact one-versus-two-worker report equality, safe missing-API and
+configuration errors, and report outcomes when temporary-file cleanup fails.
+The reference interpreter defaults to the current uv environment; explicit
+interpreter paths remain covered.
 
 Missing released raw-stage producers and matched author artifacts remain
 separate coverage gaps even when reconstruction comparisons pass. Machine-local

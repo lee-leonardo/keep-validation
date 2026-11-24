@@ -14,7 +14,6 @@ from keep_etl.events import load_patients
 from keep_etl.pipeline import aggregate
 from keep_etl.vocabulary import load_keep_rollup, load_pyhealth
 
-
 ROOT = "4274025"
 A, B, Z = "300", "100", "20"
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -68,8 +67,8 @@ class VocabularyFixture(unittest.TestCase):
             writer.writerows(rows)
 
     def profile(self, *, mode="closure", policy="all_retained", unmapped="empty", root=False):
-        return dict(max_depth=5, include_root=root, target_policy=policy,
-                    path_source=mode, on_unmapped=unmapped)
+        return {"max_depth": 5, "include_root": root, "target_policy": policy,
+                "path_source": mode, "on_unmapped": unmapped}
 
 
 class ETLTest(VocabularyFixture):
@@ -84,7 +83,7 @@ class ETLTest(VocabularyFixture):
     def cli(self, config):
         return subprocess.run(
             [sys.executable, "-B", "-m", "keep_etl", "--config", str(config)],
-            cwd=PROJECT_ROOT, capture_output=True, text=True,
+            cwd=PROJECT_ROOT, capture_output=True, text=True, check=False,
         )
 
     def test_exact_matrix_through_cli(self):

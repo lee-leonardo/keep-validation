@@ -5,7 +5,9 @@
 !/README.md
 !/comparison.example.toml
 !/config.example.toml
-!/requirements-notebook.lock
+!/pyproject.toml
+!/uv.lock
+!/.python-version
 
 !/keep_etl/
 !/keep_etl/*.py

@@ -464,3 +464,16 @@ class MimicTaskTest(test_etl.VocabularyFixture):
                 cache_dir=self.directory / "cache",
             )
         self.assertNotIn("private path", str(error.exception))
+
+    def test_worker_count_preserves_exact_report(self):
+        root = self.write_mimic(4, shared_sequence=True)
+        reports = [
+            run_mimic(
+                root, self.directory, version=4, vocabulary_release="synthetic",
+                cache_dir=self.directory / f"cache-workers-{workers}",
+                num_workers=workers,
+            )
+            for workers in (1, 2)
+        ]
+        self.assertEqual(reports[0], reports[1])
+        self.assertEqual(reports[0]["entries"], [(0, 0, 2), (0, 2, 2), (2, 0, 2), (2, 2, 2)])
