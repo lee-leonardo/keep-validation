@@ -1,0 +1,18 @@
+concept_id	concept_name	domain_id	vocabulary_id	concept_class_id	standard_concept	concept_code	invalid_reason
+4274025	Synthetic 4274025	Condition	SNOMED	Clinical Finding	S	4274025	
+100	Synthetic 100	Condition	SNOMED	Clinical Finding	S	100	
+200	Synthetic 200	Condition	SNOMED	Clinical Finding	S	200	
+300	Synthetic 300	Condition	SNOMED	Clinical Finding	S	300	
+400	Synthetic 400	Condition	SNOMED	Clinical Finding	S	400	
+500	Synthetic 500	Condition	SNOMED	Clinical Finding	S	500	
+700	Synthetic 700	Condition	SNOMED	Clinical Finding	S	700	
+600	Synthetic 600	Condition	SNOMED	Clinical Finding	S	600	
+20	Synthetic 20	Condition	SNOMED	Clinical Finding	S	20	
+1100	Synthetic 1100	Condition	SNOMED	Clinical Finding	S	1100	
+800	Synthetic 800	Condition	SNOMED	Clinical Finding	S	800	
+900	Synthetic 900	Condition	SNOMED	Clinical Finding	S	900	
+901	Synthetic 901	Condition	SNOMED	Clinical Finding	S	901	
+902	Outside domain	Drug	SNOMED	Drug	S	902	
+903	Invalid	Condition	SNOMED	Clinical Finding	S	903	D
+11	ICD9 leading zeros	Condition	ICD9CM	Diagnosis		001.2	
+12	ICD10	Condition	ICD10CM	Diagnosis		B12.3	

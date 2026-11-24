@@ -1,0 +1,13 @@
+concept_id_1	concept_id_2	relationship_id	invalid_reason
+100	4274025	Is a	
+200	100	Is a	
+300	200	Is a	
+600	300	Is a	
+400	4274025	Is a	
+500	400	Is a	
+700	500	Is a	
+600	700	Is a	
+800	300	Is a	D
+11	600	Maps to	
+11	800	Maps to	
+12	600	Maps to	
