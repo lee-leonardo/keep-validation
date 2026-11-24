@@ -25,49 +25,63 @@ and explicit generated fixture files.
 
 ## Run the notebook and comparisons
 
-Use Python 3.12 with PyHealth installed from the checkout selected in
-[`comparison.example.toml`](comparison.example.toml). The example pins PyHealth
-to `46261db82f68ecd5820c204f333f288a6720ce13` and KEEP to
-`2f1ab017035171b6bab4cdd4c9001fc6770ef337`, the head of
-[lee-leonardo/keep#1](https://github.com/lee-leonardo/keep/pull/1). That pull
-request adds the fork-local `keep_reference` implementation on top of the
-released KEEP base `89cb4823212d1a89cd57bb717731b68e7f10c789`; the released
-base alone does not provide it. The pinned KEEP revision must equal the
-checkout's `HEAD`, and the harness records source-file, working-tree diff and
-untracked-file hashes in every run, so a divergent copy is rejected.
+The evidence is the exact comparison of independently produced histories,
+graphs, roll-up targets and raw counts on identical inputs. Source revisions
+and hashes identify what ran; they do not establish parity. Fixture seeds,
+hash seeds, inputs and comparison settings remain controlled. Working-tree
+changes are recorded and must stay stable during a run; a clean Git history
+is not required.
 
-PyHealth is open source, and its pinned revision is a work-in-progress state
-rather than a released version; it is being prepared for merge upstream.
-<!-- TODO(pyhealth): link the public PyHealth fork or pull request once the
-     integration is published. -->
+Use the current `codex/keep-preprocessing-reference` branch of
+[lee-leonardo/keep](https://github.com/lee-leonardo/keep) as the reference source.
+The released KEEP base alone does not supply `keep_reference`. On 2026-11-24,
+GitHub reported `2f1ab017035171b6bab4cdd4c9001fc6770ef337`; this is the
+revision recorded in [`comparison.example.toml`](comparison.example.toml).
+PyHealth is the selected local development checkout at
+`46261db82f68ecd5820c204f333f288a6720ce13`.
 
-The current example uses `../PyHealth-worktrees/keep-cooccurrence` and `../keep`.
-Edit an explicitly selected local config when your checkouts are elsewhere.
-No sibling source, dependencies or dataset is vendored into this repository.
-
-From this repository root, using the configured PyHealth environment:
+From this repository root, set up once:
 
 ```sh
-../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python -B -m keep_comparison \
+gh repo clone lee-leonardo/keep .references/keep -- --branch codex/keep-preprocessing-reference --single-branch
+uv sync --locked
+```
+
+`uv` creates this project's `.venv` with Python 3.12, PyHealth, notebook and
+test dependencies. `pyproject.toml` installs the selected PyHealth checkout
+editable from `../PyHealth-worktrees/keep-cooccurrence`; its environment is
+not modified. If your checkout lives elsewhere, update that source path and
+`[pyhealth].checkout` in the comparison config, then run `uv lock` and
+`uv sync --locked`. `uv.lock` replaces the old partial notebook lock and
+`.notebook-runtime` overlay. KEEP uses the same Python in a separate process.
+
+To refresh KEEP after parallel changes, resolve the branch on GitHub first:
+
+```sh
+gh api repos/lee-leonardo/keep/branches/codex/keep-preprocessing-reference --jq .commit.sha
+git -C .references/keep fetch origin codex/keep-preprocessing-reference
+git -C .references/keep merge --ff-only origin/codex/keep-preprocessing-reference
+```
+
+Record the resolved SHA in `[keep].revision` before the next run. The checkout
+HEAD must match that selected revision. Refresh between runs; execution does
+not fetch or change branches. Both reference code and generated outputs stay
+ignored. The PyHealth path is explicitly selected, never discovered.
+
+Run comparisons and export the notebook with the same environment:
+
+```sh
+uv run --locked python -B -m keep_comparison \
   --config comparison.example.toml --output NEW_SYNTHETIC_RUN
 
-uv --cache-dir .uv-cache pip install \
-  --python ../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python \
-  --target .notebook-runtime -r requirements-notebook.lock
-
-../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python -B \
-  -m keep_comparison.execute_notebook --config comparison.example.toml \
-  --run-output ANOTHER_NEW_SYNTHETIC_RUN \
+uv run --locked python -B -m keep_comparison.execute_notebook \
+  --config comparison.example.toml --run-output ANOTHER_NEW_SYNTHETIC_RUN \
   --output notebooks/executed.ipynb --html notebooks/report.html
 ```
 
-The environment also needs `nbclient`, `nbformat`, `nbconvert`, NumPy, pandas,
-Matplotlib and NetworkX. The separate notebook lock captures the kernel-only
-packages; it is not a complete standalone environment lock. Capture the
-complete environment locally with `uv pip freeze --python <the configured
-Python> > requirements-environment.lock`; that record is intentionally not
-published yet. The harness also records the runtime package versions in every
-comparison run.
+For interactive editing, run `uv run --locked jupyter lab` from this root,
+open the source notebook and select the environment's **Python 3** kernel.
+No global kernel installation or `PYTHONPATH` override is needed.
 
 The notebook includes side-by-side tables and graphs, count heatmaps, editable
 patient/diagnosis/concept selections, a diagnosis-to-count trace, current
@@ -95,8 +109,7 @@ paths. The report's parent directory must already exist, and the report
 filename must be new. Use a report filesystem that supports hard links.
 
 ```sh
-pyhealth_checkout="../PyHealth-worktrees/keep-cooccurrence"
-PYTHONPATH="$pyhealth_checkout" "$pyhealth_checkout/.venv/bin/python" -B \
+uv run --locked python -B \
   -m keep_etl \
   --mimic-root "/path/to/mimic" \
   --athena-directory "/path/to/athena" \
@@ -162,8 +175,7 @@ Set `path_source = "direct"` to compare roll-up using the exported `Is a`
 edges alone.
 
 ```sh
-pyhealth_checkout="../PyHealth-worktrees/keep-cooccurrence"
-PYTHONPATH="$pyhealth_checkout" "$pyhealth_checkout/.venv/bin/python" -B \
+uv run --locked python -B \
   -m keep_etl --config "/path/to/private/config.toml"
 ```
 
@@ -179,11 +191,13 @@ diagnosis row.
 ## Run the synthetic tests
 
 ```sh
-pyhealth_checkout="../PyHealth-worktrees/keep-cooccurrence"
-PYTHONPATH="$pyhealth_checkout" "$pyhealth_checkout/.venv/bin/python" -B \
+uv run --locked python -B \
   -m unittest discover -s tests -v
 ```
 
 The tests exercise the OMOP CLI, both MIMIC readers and their task caches,
 MIMIC/OMOP matrix parity, and the folder-based MIMIC-IV CLI on generated
-compressed tables. PyHealth starts a local Dask scheduler. The exact count assertions use generated synthetic fixtures.
+compressed tables. They also check worker-option validation and forwarding,
+exact report parity with one versus two workers, safe configuration errors,
+missing task APIs and report cleanup failures. PyHealth starts a local Dask
+scheduler. The exact count assertions use generated synthetic fixtures.

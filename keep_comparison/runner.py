@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from .provenance import checkout_identity, harness_identity, runtime_identity
 def load_config(path):
     path = Path(path).absolute()
     config = tomllib.loads(path.read_text())
+    config["keep"].setdefault("python", sys.executable)
     for section, key in (
         ("inputs", "directory"),
         ("keep", "checkout"),

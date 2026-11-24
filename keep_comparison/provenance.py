@@ -79,7 +79,8 @@ def runtime_identity():
 def harness_identity():
     root = Path(__file__).parent
     result = {p.name: digest(p) for p in sorted(root.glob("*.py"))}
-    lock = root.parent / "requirements-notebook.lock"
-    if lock.is_file():
-        result[lock.name] = digest(lock)
+    for name in ("pyproject.toml", "uv.lock"):
+        path = root.parent / name
+        if path.is_file():
+            result[name] = digest(path)
     return result

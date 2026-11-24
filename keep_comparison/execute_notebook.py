@@ -34,7 +34,6 @@ def main():
     notebook = nbformat.read(
         root / "notebooks" / "keep_pyhealth_equivalence.ipynb", as_version=4
     )
-    runtime = root / ".notebook-runtime"
     with tempfile.TemporaryDirectory(dir=root, prefix=".synthetic-kernel-") as temp:
         spec = Path(temp) / "keep-comparison-local"
         spec.mkdir()
@@ -51,7 +50,7 @@ def main():
                 "display_name": "KEEP comparison (pinned PyHealth)",
                 "language": "python",
                 "env": {
-                    "PYTHONPATH": str(runtime),
+                    "PYTHONPATH": "",
                     "PYTHONHASHSEED": "0",
                     "KEEP_COMPARISON_CONFIG": str(Path(args.config).absolute()),
                     "KEEP_COMPARISON_OUTPUT": str(Path(args.run_output).absolute()),

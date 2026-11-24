@@ -37,7 +37,7 @@ def load_config(config_path):
             raise ValueError("event_delimiter must be a comma or a tab")
         profile = config["rollup"]
         if not isinstance(profile, dict):
-            raise ValueError("The rollup section must hold the five KEEP options")
+            raise ValueError("The rollup section must hold the five KEEP options")  # noqa: TRY004 -- CLI config errors use ValueError.
         keys = set(profile)
         expected = {
             "max_depth", "include_root", "target_policy", "path_source", "on_unmapped",
@@ -46,7 +46,7 @@ def load_config(config_path):
             raise ValueError(
                 "KEEP rollup options mismatch: set "
                 + (", ".join(sorted(expected - keys)) or "nothing")
-                + "; remove " + (", ".join(sorted(keys - expected)) or "nothing")
+                + ("; remove unexpected options" if keys - expected else "")
             )
         output = config_path.parent / configured_text(config["output"], "report")
     except (KeyError, AttributeError, TypeError):

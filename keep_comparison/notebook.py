@@ -321,8 +321,8 @@ def create(path):
 
     Change the parameter cell and Run All to explore another selection. An
     automatic run folder avoids overwriting earlier evidence. An explicit
-    `KEEP_COMPARISON_OUTPUT` must name a new directory. Start a manual kernel
-    from KEEP ETL using the pinned PyHealth environment.
+    `KEEP_COMPARISON_OUTPUT` must name a new directory. For manual editing, launch `uv run --locked jupyter lab`
+    from the project root and select its Python 3 kernel.
 
     Fresh results contain `baseline/summary.json`, independent bundles, two
     exportable figures in `figures/`, and optional `review-cases/` plus
@@ -333,7 +333,7 @@ def create(path):
     To execute and export a readable HTML snapshot from KEEP ETL:
 
     ```sh
-    ../PyHealth-worktrees/keep-cooccurrence/.venv/bin/python -B -m keep_comparison.execute_notebook \\
+    uv run --locked python -B -m keep_comparison.execute_notebook \\
       --config comparison.example.toml --run-output NEW_RUN_DIRECTORY \\
       --output notebooks/NEW_EXECUTED_NOTEBOOK.ipynb --html notebooks/NEW_REPORT.html
     ```

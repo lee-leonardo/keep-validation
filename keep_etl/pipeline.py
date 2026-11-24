@@ -14,8 +14,8 @@ KEEP_PROFILE = {
     "on_unmapped": "empty",
 }
 # Verbatim PyHealth error texts that carry no private values. The exact-match
-# coupling is deliberate: this harness only runs the pinned PyHealth revision,
-# so the strings cannot drift without a deliberate pin update.
+# coupling is deliberate: unknown messages are sanitized if PyHealth changes.
+# The ETL entry point itself does not enforce the comparison's source pins.
 SAFE_MIMIC_TASK_ERRORS = {
     "MIMIC contains conflicting admission timestamps",
     "MIMIC diagnosis is missing its occurrence identity",

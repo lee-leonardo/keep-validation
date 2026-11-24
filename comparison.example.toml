@@ -9,10 +9,8 @@ checkout = "../PyHealth-worktrees/keep-cooccurrence"
 revision = "46261db82f68ecd5820c204f333f288a6720ce13"
 
 [keep]
-checkout = "../keep"
-python = "../keep/.venv-preprocessing/bin/python"
-# Head of https://github.com/lee-leonardo/keep/pull/1, which adds the
-# keep_reference implementation on top of the released KEEP base
-# 89cb4823212d1a89cd57bb717731b68e7f10c789. The harness requires this pin to
-# equal the checkout's HEAD.
+checkout = ".references/keep"
+# GitHub branch: lee-leonardo/keep, codex/keep-preprocessing-reference.
+# Resolved with gh on 2026-11-24. Refresh deliberately between comparison runs.
+# The reference uses the current Python interpreter unless python is specified.
 revision = "2f1ab017035171b6bab4cdd4c9001fc6770ef337"
