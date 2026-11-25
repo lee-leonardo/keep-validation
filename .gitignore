@@ -13,6 +13,10 @@
 !/keep_etl/*.py
 !/keep_comparison/
 !/keep_comparison/*.py
+!/keep_comparison/README.md
+!/pyhealth_comparison/
+!/pyhealth_comparison/*.py
+!/pyhealth_comparison/README.md
 !/tests/
 !/tests/test_*.py
 
