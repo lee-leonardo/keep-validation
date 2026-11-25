@@ -18,6 +18,16 @@ The enclosing workspace's Git history is not imported.
 - `keep_etl/`: the existing OMOP and MIMIC sanity-check workflows.
 - `tests/`: synthetic comparison and ETL regression tests.
 
+Two ontology-only audits use Athena without patient data:
+
+- [Closure and orphan-rescue experiments](keep_comparison/README.md):
+  `keep_comparison.ontology_audit` measures policy effects and exports witnesses.
+- [OMOP loader equivalence and performance](pyhealth_comparison/README.md):
+  `pyhealth_comparison.omop_loader_audit` compares old/optimized factories
+  under identical settings in fresh processes.
+
+These audits use CLI reports and separate READMEs, rather than notebooks.
+
 The import deliberately excludes local configuration, caches, run directories,
 reports, HTML exports, executed notebook copies, and superseded notebooks.
 These files stay local. The ignore policy allows only the maintained source
