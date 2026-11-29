@@ -24,6 +24,7 @@ SETTINGS = {
     "target_policy": "all_retained",
     "path_source": "closure",
     "include_root": False,
+    "graph_include_root": True,
     "orphan_rescue": False,
     "concept_filter": "active_standard_snomed_condition",
     "edge_direction": "parent_to_child",
@@ -273,3 +274,14 @@ def generate(directory):
         },
     )
     return directory
+
+
+def add_vocabulary_sentinel(directory):
+    """Vocabulary-only zero endpoints; deliberately no Maps to →0 probe."""
+    directory = Path(directory)
+    with (directory / "CONCEPT.csv").open("a") as stream:
+        stream.write("0\tNo matching concept\tMetadata\tNone\tUndefined\t\t0\t\n")
+    with (directory / "CONCEPT_RELATIONSHIP.csv").open("a") as stream:
+        stream.write(f"0\t{ROOT}\tIs a\t\n100\t0\tIs a\t\n")
+    with (directory / "CONCEPT_ANCESTOR.csv").open("a") as stream:
+        stream.write(f"0\t0\t0\t0\n{ROOT}\t0\t1\t1\n0\t100\t1\t1\n")

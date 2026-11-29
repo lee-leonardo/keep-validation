@@ -61,8 +61,9 @@ than a released version; it is being prepared for merge upstream.
 The KEEP reference is the fork-local `keep_reference` implementation on
 `lee-leonardo/keep`, branch `codex/keep-preprocessing-reference`.
 The GitHub branch is the source of truth when refreshing the checkout.
-The example selects its 2026-11-24 head
-`2f1ab017035171b6bab4cdd4c9001fc6770ef337` in `.references/keep`.
+The example selects sibling `../keep` at resolved merge HEAD
+`810b620ac25441522270587903b7b356e75fe28e`, which contains the requested
+consumer-contract correction `4ca8d1f`.
 See the [setup and refresh commands](../README.md#run-the-notebook-and-comparisons).
 
 Paths in `comparison.example.toml` resolve against that file. KEEP defaults
@@ -230,3 +231,49 @@ separate coverage gaps even when reconstruction comparisons pass. Machine-local
 evidence reports and generated exports are deliberately not part of this
 repository; regenerate fresh synthetic results with the commands above. Model
 training and published result replication are outside this harness.
+
+## Corrected baseline consumer contract (2026-11-28)
+
+The baseline explicitly declares `graph_include_root=True` separately from
+`include_root=False`. Disease root `4274025` is a depth-zero node in both
+filtered and uncut direct graphs. Filtered graph nodes are the counting
+vocabulary plus the root; direct parent-to-child edges are induced from the
+independently loaded hierarchy. Matrix axes, targets and presence exclude root.
+Neither traversal nor counting policy changes: closure, all_retained, depth
+five, two distinct diagnoses per patient. Retained sources map to themselves.
+
+Old bundles without the explicit graph-root marker are `incomparable`, even
+if both sides omit it. Graph node row IDs and matrix coordinates remain
+independent; complete row and column permutations are accepted by concept ID.
+The schema stays `keep-comparison-v1`, with its existing table columns/files.
+
+`keep_comparison.consumer` computes direct-graph ancestor-or-self sets,
+descendant-or-self subsumer counts, IC, isolates and Resnik/Lin for each
+small synthetic graph. Closure-declared depths are compared as metadata;
+missing direct paths never create edges. Pairs without common ancestors
+have no similarity result, and Lin with a zero denominator is zero, following
+the read-only KEEP `utils.py` specification. Automatic pair enumeration is
+limited to explicitly synthetic graphs of at most 100 nodes; no all-pairs
+real-vocabulary export is provided.
+
+Count canonicalization rejects malformed axes, coordinates, targets and
+presence and verifies exact reconstruction of the sparse matrix from every
+patient's presence set. Checks cover symmetry, prevalence diagonal, patient
+bounds and aligned dense/sparse equality, preserving zero rows and count-one
+entries. Canonical nonzero tuples include identities, integer counts,
+`ln(count)` and `min((count/50)**0.75, 1)`. Integer/identity/coverage comparison
+is exact; derived floats use relative and absolute tolerance `1e-12`.
+Fixed GloVe settings are analysis conventions; the released trainer chooses
+an adaptive cutoff, and no embeddings are trained here.
+
+The runner records `consumers` beside the four boundaries. Its hand-derived
+baseline oracle checks both producers separately, so matching errors cannot
+establish success. Required assertions reject consumer errors or unavailable
+producers. Fresh notebook review cases cover original vocabulary, vocabulary
+sentinel rows, retired ICD sources and mixed mapping targets. The sentinel
+variant adds concept zero and zero-endpoint ancestry/Is-a rows without the
+deferred Maps-to-zero mapper probe. Each producer's four domain outputs must
+match its own sentinel-free outputs. Input digests differ by design.
+
+See [current execution evidence](comparison-validation.md) for revisions,
+source fingerprints, commands and the fresh notebook/HTML exports.

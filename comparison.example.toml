@@ -9,8 +9,6 @@ checkout = "../PyHealth-worktrees/keep-cooccurrence"
 revision = "46261db82f68ecd5820c204f333f288a6720ce13"
 
 [keep]
-checkout = ".references/keep"
-# GitHub branch: lee-leonardo/keep, codex/keep-preprocessing-reference.
-# Resolved with gh on 2026-11-24. Refresh deliberately between comparison runs.
-# The reference uses the current Python interpreter unless python is specified.
-revision = "2f1ab017035171b6bab4cdd4c9001fc6770ef337"
+checkout = "../keep"
+# KEEP OG reference selected explicitly; source fingerprints also record local edits.
+revision = "810b620ac25441522270587903b7b356e75fe28e"
