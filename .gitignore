@@ -46,3 +46,25 @@
 !/notebooks/pyhealth-pr1661/keep_ancestor_rollup_variants.ipynb
 !/notebooks/pyhealth-pr1661/keep_closure_mode_audit.ipynb
 !/notebooks/pyhealth-pr1661/keep_occurrence_rule_ablation.ipynb
+
+# Source-preserving research helpers, regression tests, and upstream notices.
+!/notebooks/pyhealth-pr1661/examples/
+!/notebooks/pyhealth-pr1661/tests/
+!/notebooks/pyhealth-pr1661/tests/core/
+!/notebooks/pyhealth-pr1661/LICENSE
+!/notebooks/pyhealth-pr1661/source-manifest.json
+!/notebooks/pyhealth-pr1661/examples/keep_ancestor_rollup_ablation_utils.py
+!/notebooks/pyhealth-pr1661/examples/keep_ancestor_rollup_variants.py
+!/notebooks/pyhealth-pr1661/examples/keep_closure_mode_audit.py
+!/notebooks/pyhealth-pr1661/examples/keep_depth_ablation_utils.py
+!/notebooks/pyhealth-pr1661/examples/keep_depth_mortality_utils.py
+!/notebooks/pyhealth-pr1661/examples/keep_occurrence_rule_ablation.py
+!/notebooks/pyhealth-pr1661/examples/mimic4_keep_depth_ablation_logistic_regression.py
+!/notebooks/pyhealth-pr1661/examples/omop_keep_cooccurrence_matrix.py
+!/notebooks/pyhealth-pr1661/tests/core/test_keep_closure_mode_audit.py
+!/notebooks/pyhealth-pr1661/tests/core/test_keep_cooccurrence.py
+!/notebooks/pyhealth-pr1661/tests/core/test_keep_depth_ablation.py
+!/notebooks/pyhealth-pr1661/tests/core/test_keep_depth_mortality.py
+!/notebooks/pyhealth-pr1661/tests/core/test_keep_occurrence_rule.py
+!/notebooks/pyhealth-pr1661/tests/core/test_keep_rollup_ablation_example.py
+!/notebooks/pyhealth-pr1661/tests/core/test_keep_rollup_variants.py
