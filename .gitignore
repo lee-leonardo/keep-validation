@@ -68,3 +68,22 @@
 !/notebooks/pyhealth-pr1661/tests/core/test_keep_occurrence_rule.py
 !/notebooks/pyhealth-pr1661/tests/core/test_keep_rollup_ablation_example.py
 !/notebooks/pyhealth-pr1661/tests/core/test_keep_rollup_variants.py
+
+# Maintained synthetic research ports and isolated environment definition.
+!/keep_comparison/research/
+!/keep_comparison/research/*.py
+!/keep_comparison/research/README.md
+!/keep_comparison/research/LICENSE
+!/tests/research/
+!/tests/research/test_*.py
+!/notebooks/research/
+!/research/
+!/research/pyproject.toml
+!/research/uv.lock
+!/research/README.md
+!/research/validation.json
+!/notebooks/research/keep_ancestor_rollup_ablation.ipynb
+!/notebooks/research/keep_ancestor_rollup_ablation_expanded.ipynb
+!/notebooks/research/keep_ancestor_rollup_variants.ipynb
+!/notebooks/research/keep_closure_mode_audit.ipynb
+!/notebooks/research/keep_occurrence_rule_ablation.ipynb

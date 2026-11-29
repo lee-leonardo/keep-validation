@@ -1,0 +1,148 @@
+{
+  "verified_date": "2026-11-29",
+  "synthetic_only": true,
+  "repeated_fresh_kernel_runs": 2,
+  "canonical_results_identical": true,
+  "runtime": {
+    "python": "3.12.12",
+    "pyhealth_revision": "263f709e9e0660ed6e5976ae8955c667fbc3e929",
+    "counter_sha256": "c322f323c4574b9a4ba97b8893e96eb177bd41a451e2da525c606c0b48f0bc5c",
+    "history_task": "KeepConditionHistoryTask",
+    "helper_source": "keep_comparison.research"
+  },
+  "environment": {
+    "python": "3.12.12",
+    "packages": {
+      "pyhealth": "2.1.0",
+      "torch": "2.15.0",
+      "polars": "1.35.2",
+      "dask": "2026.11.0",
+      "narwhals": "2.29.0",
+      "numpy": "2.5.5",
+      "nbclient": "0.11.0",
+      "ipykernel": "7.4.0",
+      "nbformat": "5.11.1",
+      "nbconvert": "7.17.2",
+      "matplotlib": "3.11.2",
+      "networkx": "3.7",
+      "pandas": "2.3.3"
+    }
+  },
+  "helper_sha256": {
+    "__init__.py": "19a04c41424770768bf78b1faf3800d23b22d3be7d01db217dc0ce0b07caa7f6",
+    "execute.py": "3b6dc5e4c4f25f3617048bee1495e869ad6df3af586fbb982fd79d125e1edd03",
+    "keep_ancestor_rollup_ablation_utils.py": "f6082e409ad0c5b402027ae1fa80bdb801f4c07bedd127717982135961630769",
+    "keep_ancestor_rollup_variants.py": "18cf706808e65d30fb7ddcbf08015529d2a63213076de74fba3d426ace30d17e",
+    "keep_closure_mode_audit.py": "e3cf3d76ce31f6d54b401fce3f7a73bbd6be928f2af7c14344de597f0341ab24",
+    "keep_depth_ablation_utils.py": "ed5ac499353501cbb199c8689b6d5d44de1065fba45e7766a42e7739d4517a0e",
+    "keep_depth_mortality_utils.py": "1443e8232c4bd693150522db426ab3d90ae46297e914b42fc7b4499b84faa082",
+    "keep_occurrence_rule_ablation.py": "0cbe2ba8598d49be6f82ad930a7faaf155529be379b8be6981ff7ca4ce73ec4d",
+    "mimic4_keep_depth_ablation_logistic_regression.py": "42b43c18747ecab5872e0636e4dde11177ffe56d733aab34bc87880c7933e955",
+    "omop_keep_cooccurrence_matrix.py": "d0db6dee04c1849a03432ddd6451d9555269c386503491b7c0a4f7db05b9e9d8",
+    "runtime.py": "300c1f623d4e791f57e26380dcc7d9b5966210a0ccec64c02676275efc583501"
+  },
+  "notebooks": {
+    "keep_ancestor_rollup_ablation": {
+      "status": "passed",
+      "source_sha256": "3907e11b96b6d71e48ef9bdb728d4eb48697c11f2619c4545d94e9d9d92f962e",
+      "code_cells": 8,
+      "executed_cells": 8,
+      "errors": [],
+      "execution_exception": null,
+      "canonical_sha256": "74fdfd65333855a17d39e83477bf37316087a52952c3f0c5f53bcf23f9d7915c"
+    },
+    "keep_ancestor_rollup_ablation_expanded": {
+      "status": "passed",
+      "source_sha256": "14abc539e5e1a4a643ac4d10e8c2aa3b3f0706c47991cadec00732823d83b2a0",
+      "code_cells": 12,
+      "executed_cells": 12,
+      "errors": [],
+      "execution_exception": null,
+      "canonical_sha256": "74fdfd65333855a17d39e83477bf37316087a52952c3f0c5f53bcf23f9d7915c"
+    },
+    "keep_ancestor_rollup_variants": {
+      "status": "passed",
+      "source_sha256": "7c3547257861e5a99d40300b13d13829a554158d4c1ef5fb51317b6f68bc0994",
+      "code_cells": 8,
+      "executed_cells": 8,
+      "errors": [],
+      "execution_exception": null,
+      "canonical_sha256": "cea357859dd689a4296d9d3d31518da29f29ed83183e18c8bb750714b403762b"
+    },
+    "keep_closure_mode_audit": {
+      "status": "passed",
+      "source_sha256": "d04e5f44ea953bcd88b9ef0cff572787d831c18a0dc989f825d953da320be19c",
+      "code_cells": 6,
+      "executed_cells": 6,
+      "errors": [],
+      "execution_exception": null,
+      "canonical_sha256": "46085a8b3778e0536129b7af1b02d2ec7755ce33a1d7f3831c9da8589b166b03"
+    },
+    "keep_occurrence_rule_ablation": {
+      "status": "passed",
+      "source_sha256": "2d814493d0ae0a868d7efd7c3982b42650af8305a947cc78ed544ef18e24c187",
+      "code_cells": 6,
+      "executed_cells": 6,
+      "errors": [],
+      "execution_exception": null,
+      "canonical_sha256": "ecc806bd2c3d0b104a7a91ea350b6a8bc3d92b5d6987642383ebc6cd8933a13c"
+    }
+  },
+  "regression_tests": {
+    "passed": 81,
+    "failed": 0,
+    "source_sha256": {
+      "test_keep_closure_mode_audit.py": "035a1386bc143b4837bc08765170775dcffe33b313da45393ec4187081f16818",
+      "test_keep_cooccurrence.py": "a9223bbe7308ab77fa7487aedb82c6b87cc796e58706f88c10f7b034435f303f",
+      "test_keep_depth_ablation.py": "88fb24adb2cfea09d0b9968c26a11b3692ac4659d8ab70fcf5574511148caa50",
+      "test_keep_depth_mortality.py": "8de061caa1a40af854db83dee719ac85e62dc8e219f01d4df409eabfb1194e44",
+      "test_keep_occurrence_rule.py": "13e3edf41ffadec9c2bc87d7e23c5ec7c9520a72218a4191cb0e04f054faf2fb",
+      "test_keep_rollup_ablation_example.py": "01080c75defa83dfe9b3aa34ec40afed62cb05e34d074fdc86c6494598049f77",
+      "test_keep_rollup_variants.py": "ab5b1329270ddaf033864b5d1e05cade5f2c351f075cccee921bee9a8b581447"
+    }
+  },
+  "depth_mortality_smoke": {
+    "status": "passed",
+    "config": {
+      "release": "synthetic",
+      "dev": false,
+      "depths": [
+        2,
+        5
+      ],
+      "reference": 5,
+      "policy": "first_retained",
+      "path_source": "closure",
+      "skip_matrix": false,
+      "skip_model": false,
+      "seeds": 1,
+      "epochs": 1,
+      "lr": 0.001,
+      "embedding_dim": 128,
+      "batch_size": 256,
+      "workers": 1,
+      "synthetic": true
+    },
+    "matrix_depths": [
+      "2",
+      "5"
+    ],
+    "model_arms": [
+      "icd",
+      "depth_2",
+      "depth_5",
+      "uncut"
+    ],
+    "samples_per_arm": {
+      "icd": 388,
+      "depth_2": 388,
+      "depth_5": 388,
+      "uncut": 388
+    },
+    "interpretation": "Synthetic integration smoke only; one seed and one epoch, no clinical or model-quality inference."
+  },
+  "environment_definition_sha256": {
+    "research/pyproject.toml": "d6e5428f26488a5af6031db7c89cda35dd9501b3bed9a4052d4674778b527685",
+    "research/uv.lock": "1b02b68f9b5d3e6f9be6832a28c7a12e9c528d0f35c6480953467523fbfc52e4"
+  }
+}

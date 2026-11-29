@@ -22,6 +22,14 @@ with the expanded snapshot here, preserving its local helper integration.
 `../keep_pyhealth_equivalence.ipynb` continues to own independent KEEP/PyHealth
 comparison; these policy notebooks do not replace that evidence.
 
+## Maintained runnable copies
+
+This directory remains a frozen source snapshot. Runnable KEEP ETL ports now
+live in [`../research/`](../research/), with local helpers and an isolated
+PyHealth runtime. See the [run instructions and verification](../../research/README.md).
+The porting requirements below describe the original snapshot's assumptions;
+execution uses the maintained copies, not changes to these frozen files.
+
 ## Authorship and accompanying research code
 
 This archive preserves the joint KEEP contribution of Leonardo Lee
