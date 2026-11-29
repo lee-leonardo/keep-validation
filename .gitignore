@@ -37,3 +37,12 @@
 !/notebooks/keep_pyhealth_equivalence.ipynb
 !/docs/
 !/docs/comparison.md
+
+# Preserved research notebooks from PyHealth PR #1661.
+!/notebooks/pyhealth-pr1661/
+!/notebooks/pyhealth-pr1661/README.md
+!/notebooks/pyhealth-pr1661/keep_ancestor_rollup_ablation.ipynb
+!/notebooks/pyhealth-pr1661/keep_ancestor_rollup_ablation_expanded.ipynb
+!/notebooks/pyhealth-pr1661/keep_ancestor_rollup_variants.ipynb
+!/notebooks/pyhealth-pr1661/keep_closure_mode_audit.ipynb
+!/notebooks/pyhealth-pr1661/keep_occurrence_rule_ablation.ipynb
