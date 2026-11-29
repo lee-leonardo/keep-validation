@@ -18,15 +18,14 @@ The enclosing workspace's Git history is not imported.
 - `keep_etl/`: the existing OMOP and MIMIC sanity-check workflows.
 - `tests/`: synthetic comparison and ETL regression tests.
 
-Five research notebooks from PyHealth PR #1661 are preserved in
-[`notebooks/pyhealth-pr1661/`](notebooks/pyhealth-pr1661/README.md), with saved
-outputs cleared and original source hashes recorded. Accompanying helpers,
-regression tests, Rishab Shah’s depth/mortality study and upstream authorship
-and license notices are also preserved. The notebooks retain their
-original helper imports and are not yet executable from KEEP ETL. The index
-lists the required porting work. The existing expanded relationship notebook
-remains intact; upstream library contributions can use focused synthetic
-tests and minimal examples while the research notebooks live here.
+Five research notebooks and their supporting code from PyHealth PR #1661
+are preserved in [`notebooks/pyhealth-pr1661/`](notebooks/pyhealth-pr1661/README.md),
+with outputs cleared, original hashes, contributor credit and upstream license.
+Maintained runnable copies are in [`notebooks/research/`](research/README.md),
+using local research helpers and an isolated pinned PyHealth environment.
+See the [run instructions and synthetic verification](research/README.md).
+The existing expanded relationship prototype and independent equivalence
+notebook remain intact.
 
 Two ontology-only audits use Athena without patient data:
 

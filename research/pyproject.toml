@@ -1,0 +1,32 @@
+[project]
+name = "keep-research"
+version = "0.1.0"
+description = "Synthetic KEEP and PyHealth output comparisons"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pyhealth[graph]",
+    "ipykernel>=6,<8",
+    "jupyterlab>=4,<5",
+    "nbclient>=0.10,<1",
+    "nbformat>=5,<6",
+    "nbconvert>=7,<8",
+    "matplotlib>=3.9,<4",
+    "networkx>=3,<4",
+    "numpy>=2.1,<3",
+    "pandas>=2.2,<3",
+    "pyyaml>=6,<7",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.15,<1"]
+
+[tool.uv]
+package = false
+cache-dir = ".uv-cache"
+
+[tool.uv.sources]
+pyhealth = { path = "../.research-runtime/PyHealth", editable = true }
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
