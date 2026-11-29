@@ -22,6 +22,34 @@ with the expanded snapshot here, preserving its local helper integration.
 `../keep_pyhealth_equivalence.ipynb` continues to own independent KEEP/PyHealth
 comparison; these policy notebooks do not replace that evidence.
 
+## Authorship and accompanying research code
+
+This archive preserves the joint KEEP contribution of Leonardo Lee
+([lee-leonardo](https://github.com/lee-leonardo)) and Rishab Shah
+([rishabshah](https://github.com/rishabshah)). Rishab's depth-ablation,
+co-occurrence comparison and mortality-evaluation work is preserved alongside
+the notebook studies. Credit follows the original file history; inclusion
+here does not reassign authorship of individual files. Preservation commits
+carry `Co-authored-by: rishabshah <45719479+rishabshah@users.noreply.github.com>`.
+
+The four notebook helpers listed below are now preserved byte-for-byte under
+`examples/`. This archive also includes Rishab's `keep_depth_ablation_utils.py`,
+`keep_depth_mortality_utils.py` and
+`mimic4_keep_depth_ablation_logistic_regression.py`, plus their shared
+`omop_keep_cooccurrence_matrix.py` dependency. Seven original regression test
+files live under `tests/core/`, including the shared counter-test dependency.
+The [source manifest](source-manifest.json) records every helper/test's original
+path, SHA-256 and commit-author history at the same source revision as the
+notebooks. The upstream [MIT license and SunLab copyright notice](LICENSE)
+apply to these preserved PyHealth files; existing source notices are intact.
+
+These directories retain original source layout for preservation. They are
+not installed packages or a new KEEP ETL runtime. No imports, notebook cells,
+helper logic or tests have been ported or executed here. In particular the
+depth/mortality driver has real-input routes; preservation does not authorize
+running those routes or establish new results. Future integration should port
+these helpers with the studies they support and retain this frozen snapshot.
+
 ## Porting requirements
 
 | Notebook | Purpose | Required PyHealth example helper(s) |
@@ -34,7 +62,8 @@ comparison; these policy notebooks do not replace that evidence.
 
 Port reusable research computations into KEEP ETL's own modules, preserve
 upstream author headers and source identity, and update notebook imports and
-setup checks. Do not rely on research helpers remaining in an upstream
+setup checks. The helper sources are now captured in this archive; the KEEP ETL runtime port
+remains pending. Do not rely on research helpers remaining in an upstream
 `examples` package after the PR split. Keep PyHealth installed from an explicitly
 selected revision with the needed public APIs. The existing ETL environment
 points to an older checkout and has not been changed by this preservation.

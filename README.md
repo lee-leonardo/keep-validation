@@ -20,7 +20,9 @@ The enclosing workspace's Git history is not imported.
 
 Five research notebooks from PyHealth PR #1661 are preserved in
 [`notebooks/pyhealth-pr1661/`](notebooks/pyhealth-pr1661/README.md), with saved
-outputs cleared and original source hashes recorded. They retain their
+outputs cleared and original source hashes recorded. Accompanying helpers,
+regression tests, Rishab Shah’s depth/mortality study and upstream authorship
+and license notices are also preserved. The notebooks retain their
 original helper imports and are not yet executable from KEEP ETL. The index
 lists the required porting work. The existing expanded relationship notebook
 remains intact; upstream library contributions can use focused synthetic

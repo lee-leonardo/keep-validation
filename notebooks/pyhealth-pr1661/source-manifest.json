@@ -1,0 +1,112 @@
+{
+  "source_repository": "https://github.com/rishabshah/PyHealth",
+  "source_revision": "263f709e9e0660ed6e5976ae8955c667fbc3e929",
+  "files": {
+    "examples/keep_ancestor_rollup_ablation_utils.py": {
+      "sha256": "f6082e409ad0c5b402027ae1fa80bdb801f4c07bedd127717982135961630769",
+      "history": [
+        "07371dc14ef49753baefb18242f32d69aa4c4e54 lee-leonardo <hi@leeleonardo.dev>",
+        "24229ec603835783ddf3b801cfdb5bcfdbfb4aea lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "examples/keep_ancestor_rollup_variants.py": {
+      "sha256": "0a414d1ef585e81c814d0ec95b1b6accb27159f17566bf1909fd1cf8f0818e71",
+      "history": [
+        "07371dc14ef49753baefb18242f32d69aa4c4e54 lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "examples/keep_closure_mode_audit.py": {
+      "sha256": "a73399af3ac0c824f74242b739d3b857bf654307b91cbb1fa3a335c3defcf138",
+      "history": [
+        "b2a51500ed03943e8a79ba13341fe74fe0f46c6d lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "examples/keep_occurrence_rule_ablation.py": {
+      "sha256": "2792327a5a2c914ab5cc71201dfbaaede2f36dedf210b6eefe45ef502fb29a60",
+      "history": [
+        "62e4c5642003fff154f7b1902590cbf6a2e70549 lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "examples/keep_depth_ablation_utils.py": {
+      "sha256": "5f968556850f6ad33a9288dbd02cf6293289ef2f5b17f4442ae05e27c2af89d1",
+      "history": [
+        "965e37e825879de77a67b4fb22232c65b7093c27 rishabshah <rishabs4@illinois.edu>",
+        "f6caa59cf512e004bc5aaec33760510d8db169b4 rishabshah <rishabs4@illinois.edu>",
+        "b44347c2a3ad62b37a2d666b4cf3b75a29d2d3ff rishabshah <rishabs4@illinois.edu>"
+      ]
+    },
+    "examples/keep_depth_mortality_utils.py": {
+      "sha256": "0267dc22b51e05a77ff58b95335ed3be2fda372a2c915121076b57c1e35cc697",
+      "history": [
+        "b74f0e45a739114ec3d64d4b22369214cc5c4b88 rishabshah <rishabs4@illinois.edu>",
+        "dfcd8746d96a7e51f37e3fcef166a52b69a88572 rishabshah <rishabs4@illinois.edu>",
+        "f6caa59cf512e004bc5aaec33760510d8db169b4 rishabshah <rishabs4@illinois.edu>"
+      ]
+    },
+    "examples/mimic4_keep_depth_ablation_logistic_regression.py": {
+      "sha256": "a86c8373404921cc6121128da986155e2b1a2d46d39e71e7d7a4ec51c44e1e1b",
+      "history": [
+        "965e37e825879de77a67b4fb22232c65b7093c27 rishabshah <rishabs4@illinois.edu>",
+        "5a4cff22df20013d3cd4fe0f64e5a421bdf1473a rishabshah <rishabs4@illinois.edu>",
+        "b74f0e45a739114ec3d64d4b22369214cc5c4b88 rishabshah <rishabs4@illinois.edu>",
+        "dfcd8746d96a7e51f37e3fcef166a52b69a88572 rishabshah <rishabs4@illinois.edu>",
+        "f6caa59cf512e004bc5aaec33760510d8db169b4 rishabshah <rishabs4@illinois.edu>",
+        "b44347c2a3ad62b37a2d666b4cf3b75a29d2d3ff rishabshah <rishabs4@illinois.edu>"
+      ]
+    },
+    "tests/core/test_keep_closure_mode_audit.py": {
+      "sha256": "d561b69bf40a0bdd44e51c2238c5dc900515e687a92b63b1ab1832c5cb622ca7",
+      "history": [
+        "b2a51500ed03943e8a79ba13341fe74fe0f46c6d lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "tests/core/test_keep_occurrence_rule.py": {
+      "sha256": "358bd62141893903dda020cfead96c9adc223fb7e4d86544fa954eb7289344f7",
+      "history": [
+        "62e4c5642003fff154f7b1902590cbf6a2e70549 lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "tests/core/test_keep_rollup_ablation_example.py": {
+      "sha256": "505d51fdd29b1eef7a418228f0c23f50b427872e02caf486b82d240859701c98",
+      "history": [
+        "24229ec603835783ddf3b801cfdb5bcfdbfb4aea lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "tests/core/test_keep_rollup_variants.py": {
+      "sha256": "46e9ca46d83840bf9bc3437c51c2822dfebbff91a6ce63a6ddd20e1be713bf9b",
+      "history": [
+        "07371dc14ef49753baefb18242f32d69aa4c4e54 lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "tests/core/test_keep_depth_ablation.py": {
+      "sha256": "8c0040464b9f76a1b18c87a3d43739b130fb3293f29c0e1216923593ca58e363",
+      "history": [
+        "965e37e825879de77a67b4fb22232c65b7093c27 rishabshah <rishabs4@illinois.edu>",
+        "f6caa59cf512e004bc5aaec33760510d8db169b4 rishabshah <rishabs4@illinois.edu>",
+        "b44347c2a3ad62b37a2d666b4cf3b75a29d2d3ff rishabshah <rishabs4@illinois.edu>"
+      ]
+    },
+    "tests/core/test_keep_depth_mortality.py": {
+      "sha256": "d5857048f8d85ef9d972ceccf2bb9615a3e85f5069fef1751c09d96365ed600c",
+      "history": [
+        "b74f0e45a739114ec3d64d4b22369214cc5c4b88 rishabshah <rishabs4@illinois.edu>",
+        "dfcd8746d96a7e51f37e3fcef166a52b69a88572 rishabshah <rishabs4@illinois.edu>",
+        "f6caa59cf512e004bc5aaec33760510d8db169b4 rishabshah <rishabs4@illinois.edu>"
+      ]
+    },
+    "examples/omop_keep_cooccurrence_matrix.py": {
+      "sha256": "060f3b82a8382a6559c10b548d916b7ce3cfdcbfe53dd118e8af7689c1f8ddbe",
+      "history": [
+        "a4b7beeedd67a1cdf027c97af2077bbc7dc65967 lee-leonardo <hi@leeleonardo.dev>",
+        "8e21a8ac07a5f873b1bc5f01d78702f9e11805d8 lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    },
+    "tests/core/test_keep_cooccurrence.py": {
+      "sha256": "79bbca07f88c5892705720989c9b3176c8bbe69804527a04749c0557ca28afdc",
+      "history": [
+        "8e21a8ac07a5f873b1bc5f01d78702f9e11805d8 lee-leonardo <hi@leeleonardo.dev>"
+      ]
+    }
+  },
+  "license_sha256": "01e505ace359f94e985244665e0335190c19326e5f983ea9c7a6bbde05f9b683"
+}
