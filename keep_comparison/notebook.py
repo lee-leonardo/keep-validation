@@ -61,7 +61,7 @@ def create(path):
     MATRIX_PAIR = ('100', '700')
     GRAPH_VIEW = 'uncut'    # 'uncut' or 'retained'
     MAX_ROWS = 24
-    RUN_REVIEW_CASES = True # Recompute the two mapping regressions and timestamp checks
+    RUN_REVIEW_CASES = True # Recompute mapping and vocabulary sentinel regressions and timestamp checks
     """,
         parameters=True,
     )
@@ -149,7 +149,9 @@ def create(path):
     closure-only links used for traversal, stored separately from direct edges.
     Vertical placement uses minimum root depth from closure; the direct graph
     can have a different path length. Blue nodes are retained targets; orange
-    nodes remain available for traversal, including the excluded root.
+    nodes remain available for traversal, including the graph-only root. The corrected profile declares
+    `graph_include_root=True` while `include_root=False` still excludes root
+    targets and matrix axes. Older root-excluded graph runs are historical.
 
     Change `GRAPH_VIEW` to inspect the retained graph. The exact comparison
     always checks **both retained and uncut graphs**, including isolated nodes.
@@ -200,14 +202,19 @@ def create(path):
     A target is present after **two distinct diagnoses** reach it across a
     complete patient history. Each patient contributes once per present pair.
     Diagonals count patient prevalence; both triangles, count-one values and
-    zero rows remain. No training transform, weighting or filtering is applied.
+    zero rows remain. Raw counts remain unchanged. Consumer checks additionally compare natural-log
+    counts and fixed GloVe weights (`x_max=50`, `alpha=0.75`); these are analysis
+    settings, not released adaptive trainer preparation parity.
 
     The table preserves each side's native axis order. The heatmaps use a common
     numeric concept order only after checking complete row and column coverage.
     For example, `20` is a zero row and `1100` has a prevalence count of one.
     """,
     )
-    cell("code", "view.matrix_view(bundles, RUN_DIR / 'figures')")
+    cell(
+        "code",
+        "view.matrix_view(bundles, RUN_DIR / 'figures')\nview.frame([{'Implementation': side, **result} for side, result in summary['consumers'].items()])",
+    )
     cell(
         "markdown",
         """
@@ -227,7 +234,7 @@ def create(path):
 
     Retired ICD sources retain valid mappings. Raw mapping targets remain
     visible even when roll-up later classifies them as outside-domain or
-    unknown. These two cases run both implementations on fresh generated
+    unknown. Mapping and vocabulary sentinel cases run both implementations on fresh generated
     inputs using current source fingerprints.
 
     The precision checks run KEEP alone: seven fractional digits must be
@@ -262,7 +269,7 @@ def create(path):
     ### 9 · Check that an incorrect result is caught
 
     This experiment adds one to a count in a copy of the actual KEEP bundle.
-    The comparison must report a difference and maximum absolute error one.
+    The consumer contract must reject the corrupted count.
     The original baseline bundle remains the one used by every required assertion.
     """,
     )
@@ -273,11 +280,10 @@ def create(path):
         changed = copy.deepcopy(bundles['keep'])
         changed['artifacts']['counts.tsv'][0]['count'] = str(int(changed['artifacts']['counts.tsv'][0]['count']) + 1)
         negative = compare_bundles(changed, bundles['pyhealth'])
-        view.frame([{'Experiment': 'Injected count error', 'Expected': 'different',
+        view.frame([{'Experiment': 'Injected count error', 'Expected': 'error',
                      'Actual': negative['counts']['status'],
-                     'Maximum absolute error': negative['counts']['differences'].get('maximum_absolute_count_error')}])
-        assert negative['counts']['status'] == 'different'
-        assert negative['counts']['differences']['maximum_absolute_count_error'] == 1
+                     'Error type': negative['counts'].get('error_type')}])
+        assert negative['counts']['status'] == 'error'
     """,
     )
     cell(
@@ -304,10 +310,12 @@ def create(path):
     assert_array_equal(aligned_dense(bundles['keep'], common_axis), aligned_dense(bundles['pyhealth'], common_axis))
     for result in regressions.values():
         assert_required(result['summary'])
+    if RUN_REVIEW_CASES:
+        assert all(regressions['vocabulary_sentinel']['unchanged'].values())
     if time_checks is not None:
         assert all(check['passed'] for check in time_checks['checks'])
     view.frame([{'Claim': 'Independent synthetic reconstruction', 'Coverage': 'All four boundaries equal'},
-                {'Claim': 'Reviewed mapping regressions', 'Coverage': 'Both cases equal' if RUN_REVIEW_CASES else 'Skipped'},
+                {'Claim': 'Reviewed mapping regressions', 'Coverage': 'Four cases equal' if RUN_REVIEW_CASES else 'Skipped'},
                 {'Claim': 'Matched author artifacts', 'Coverage': 'Missing reference'},
                 {'Claim': 'Published model results', 'Coverage': 'Unestablished'}])
     display(Markdown(summary['claim']))

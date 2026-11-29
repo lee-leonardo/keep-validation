@@ -163,7 +163,10 @@ def _vocabulary_artifacts(vocabulary, rollup, hierarchy, axes, observed, setting
     graph = rollup.knowledge_graph
     artifacts = {}
     metadata = {str(r["concept_id"]): r for r in hierarchy.nodes.iter_rows(named=True)}
-    for prefix, codes in (("", axes), ("uncut_", list(graph.entity2id))):
+    filtered = list(axes)
+    if settings["graph_include_root"]:
+        filtered.append(settings["root"])
+    for prefix, codes in (("", filtered), ("uncut_", list(graph.entity2id))):
         artifacts[prefix + "concepts.tsv"] = [
             {
                 "row_id": i,
@@ -208,7 +211,7 @@ def _vocabulary_artifacts(vocabulary, rollup, hierarchy, axes, observed, setting
         .collect()
         .get_column("concept_id")
     )
-    sources = sorted({str(c) for c in declared} | observed, key=int)
+    sources = sorted(({str(c) for c in declared} - {"0"}) | observed, key=int)
     artifacts["rollup.tsv"] = []
     artifacts["rollup_status.tsv"] = []
     for result in rollup.rollup_codes(sources):

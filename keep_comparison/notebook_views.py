@@ -101,7 +101,7 @@ def overview(summary, bundles):
                 "Implementation": NAMES[side],
                 "Patients": len(m["patient_ids"]),
                 "Diagnoses": len(a["histories.jsonl"]),
-                "Retained nodes": len(a["concepts.tsv"]),
+                "Filtered graph nodes": len(a["concepts.tsv"]),
                 "Uncut nodes": len(a["uncut_concepts.tsv"]),
                 "Matrix": f"{m['shape'][0]} × {m['shape'][1]}",
                 "Nonzero counts": len(a["counts.tsv"]),
@@ -240,7 +240,7 @@ def graph_view(bundles, directory, *, retained=False):
         # Enforce y = closure depth; direct adjacency deliberately differs here.
         for code in positions:
             positions[code][1] = -graph.nodes[code]["depth"]
-        eligible = {r["concept_id"] for r in bundle["artifacts"]["concepts.tsv"]}
+        eligible = set(bundle["manifest"]["row_concept_ids"])
         colors = ["#bfdbfe" if c in eligible else "#fed7aa" for c in graph]
         nx.draw_networkx_nodes(
             graph,
@@ -312,7 +312,9 @@ def graph_view(bundles, directory, *, retained=False):
 def graph_tables(bundles, limit):
     for side, bundle in bundles.items():
         if bundle:
-            display(Markdown(f"**{NAMES[side]} — retained nodes**"))
+            display(
+                Markdown(f"**{NAMES[side]} — filtered graph nodes (including root)**")
+            )
             frame(bundle["artifacts"]["concepts.tsv"], limit=limit)
     if all(bundles.values()):
         display(

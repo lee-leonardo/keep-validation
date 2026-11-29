@@ -10,6 +10,7 @@ from pathlib import Path
 from . import BOUNDARIES, SCHEMA
 from .bundle import digest, read_bundle, write_json
 from .compare import compare_bundles
+from .consumer import baseline_oracle
 from .fixture import INPUT_FILES, SETTINGS, VERSION
 from .provenance import checkout_identity, harness_identity, runtime_identity
 
@@ -38,7 +39,10 @@ def _read_side_bundle(side, directory, config):
     """Read a produced bundle and enforce its side and input identity."""
     bundle = read_bundle(directory)
     manifest = bundle["manifest"]
-    if manifest.get("side") != side or manifest.get("inputs") != config["input_digests"]:
+    if (
+        manifest.get("side") != side
+        or manifest.get("inputs") != config["input_digests"]
+    ):
         raise ValueError("Bundle side or consumed-input identity mismatch")
     return bundle
 
@@ -82,11 +86,7 @@ def _run_keep(config, output):
         },
     )
     request.chmod(0o600)
-    env = {
-        k: v
-        for k, v in os.environ.items()
-        if k not in ("PYTHONPATH", "PYTHONHOME")
-    }
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME")}
     env["PYTHONHASHSEED"] = "0"
     result = subprocess.run(
         [
@@ -196,7 +196,20 @@ def run(config_path, output):
                     "status": "error",
                     "reason": "implementation_failed",
                 }
-    if all(r["status"] == "equal" for r in summary["boundaries"].values()):
+    summary["consumers"] = {}
+    for side, bundle in bundles.items():
+        try:
+            summary["consumers"][side] = (
+                baseline_oracle(bundle) if bundle else {"status": "unavailable"}
+            )
+        except (KeyError, TypeError, ValueError) as error:
+            summary["consumers"][side] = {
+                "status": "error",
+                "error_type": type(error).__name__,
+            }
+    if all(r["status"] == "equal" for r in summary["boundaries"].values()) and all(
+        r["status"] == "passed" for r in summary["consumers"].values()
+    ):
         summary["claim"] = (
             "Exact synthetic reconstruction agreement at all four boundaries under the declared profile; author-artifact parity and published-result replication remain unestablished."
         )

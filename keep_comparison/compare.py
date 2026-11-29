@@ -3,6 +3,7 @@
 import json
 
 from . import BOUNDARIES
+from .consumer import equivalent, graph_metrics, nonzero_tuples
 
 
 def unique(values):
@@ -28,6 +29,31 @@ def keyed(rows, keys, fields):
             raise ValueError("Duplicate record identity")
         result[key] = tuple(row[field] for field in fields)
     return sorted(result.items())
+
+
+def counting_vocabulary(bundle):
+    """Graph membership and counting eligibility are separate contracts."""
+    m, a = bundle["manifest"], bundle["artifacts"]
+    root = m["settings"]["root"]
+    filtered = unique(concept(r["concept_id"]) for r in a["concepts.tsv"])
+    uncut = unique(concept(r["concept_id"]) for r in a["uncut_concepts.tsv"])
+    for name in ("concepts.tsv", "uncut_concepts.tsv"):
+        roots = [r for r in a[name] if r["concept_id"] == root]
+        if len(roots) != 1 or int(roots[0]["root_depth"]) != 0:
+            raise ValueError("Graph must contain the root at declared depth zero")
+    eligible = set(filtered) - {root}
+    depths = {r["concept_id"]: int(r["root_depth"]) for r in a["uncut_concepts.tsv"]}
+    expected = {
+        c
+        for c, d in depths.items()
+        if c != root and 0 <= d <= m["settings"]["max_depth"]
+    }
+    if eligible != expected or not set(filtered) <= set(uncut):
+        raise ValueError("Filtered graph does not cover the counting vocabulary")
+    for key in ("row_concept_ids", "column_concept_ids"):
+        if set(unique(concept(c) for c in m[key])) != eligible:
+            raise ValueError("Matrix axes do not cover the counting vocabulary")
+    return eligible
 
 
 def canonical(bundle, boundary):
@@ -66,6 +92,7 @@ def canonical(bundle, boundary):
             ),
         }
     if boundary == "graphs":
+        counting_vocabulary(bundle)
         result = {}
         for prefix in ("", "uncut_"):
             nodes = a[prefix + "concepts.tsv"]
@@ -94,6 +121,8 @@ def canonical(bundle, boundary):
                 for r in a["closure_links.tsv"]
             )
         )
+        for prefix in ("", "uncut_"):
+            result[prefix + "consumer"] = graph_metrics(bundle, prefix)
         return result
     if boundary == "rollup":
         sources = unique(concept(c) for c in m["source_ids"])
@@ -101,7 +130,7 @@ def canonical(bundle, boundary):
         if set(unique(r["source_id"] for r in statuses)) != set(sources):
             raise ValueError("Incomplete roll-up source coverage")
         targets = []
-        retained = {r["concept_id"] for r in a["concepts.tsv"]}
+        retained = counting_vocabulary(bundle)
         for r in a["rollup.tsv"]:
             if r["source_id"] not in sources or r["target_id"] not in retained:
                 raise ValueError("Invalid roll-up pair")
@@ -124,7 +153,7 @@ def canonical(bundle, boundary):
     if boundary == "counts":
         rows = unique(concept(c) for c in m["row_concept_ids"])
         columns = unique(concept(c) for c in m["column_concept_ids"])
-        retained = {r["concept_id"] for r in a["concepts.tsv"]}
+        retained = counting_vocabulary(bundle)
         if (
             set(rows) != retained
             or set(columns) != retained
@@ -151,11 +180,15 @@ def canonical(bundle, boundary):
         for r in presence:
             if not set(unique(r["concept_ids"])) <= retained:
                 raise ValueError("Presence contains an unknown concept")
+        from .consumer import validate_matrix
+
+        validate_matrix(patients, rows, entries, presence)
         return {
             "rows": sorted(rows, key=int),
             "columns": sorted(columns, key=int),
             "shape": m["shape"],
             "entries": sorted(entries),
+            "nonzero_tuples": nonzero_tuples(entries),
             "presence": sorted(
                 (r["patient_id"], sorted(r["concept_ids"], key=int)) for r in presence
             ),
@@ -167,7 +200,7 @@ def differences(left, right):
     """Compact structural diagnostics; this API is restricted to generated data."""
     result = {}
     for field in left.keys() | right.keys():
-        if left.get(field) != right.get(field):
+        if not equivalent(left.get(field), right.get(field)):
             if isinstance(left.get(field), list) and isinstance(right.get(field), list):
                 l = {json.dumps(x, sort_keys=True) for x in left[field]}
                 r = {json.dumps(x, sort_keys=True) for x in right[field]}
@@ -222,7 +255,7 @@ def compare_bundles(keep, pyhealth):
         try:
             left, right = canonical(keep, boundary), canonical(pyhealth, boundary)
             results[boundary] = {
-                "status": "equal" if left == right else "different",
+                "status": "equal" if equivalent(left, right) else "different",
                 "differences": differences(left, right),
                 "keep_kind": provenance[0]["kind"],
                 "pyhealth_kind": provenance[1]["kind"],
@@ -236,6 +269,8 @@ def assert_required(summary):
     failed = [
         name for name in BOUNDARIES if summary["boundaries"][name]["status"] != "equal"
     ]
+    if any(r.get("status") != "passed" for r in summary.get("consumers", {}).values()):
+        failed.append("consumer_contracts")
     if failed:
         raise AssertionError("Required comparison did not pass: " + ", ".join(failed))
 

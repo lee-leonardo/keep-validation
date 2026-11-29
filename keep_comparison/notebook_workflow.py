@@ -6,8 +6,11 @@ import os
 import subprocess
 from pathlib import Path
 
+from . import BOUNDARIES
 from .bundle import read_bundle, write_json
-from .fixture import generate, table
+from .compare import canonical
+from .consumer import equivalent
+from .fixture import add_vocabulary_sentinel, generate, table
 from .provenance import checkout_identity
 from .runner import load_config, run
 
@@ -43,6 +46,8 @@ def regression_suite(config_path, directory):
     directory.mkdir(mode=0o700)
     results = {}
     descriptions = {
+        "without_sentinel": "Original vocabulary without sentinel rows",
+        "vocabulary_sentinel": "Vocabulary-only concept-zero sentinel regression",
         "retired_icd_source": "Retired ICD source, valid Maps to relationships",
         "mixed_mapping_targets": "Valid mappings to non-Condition and invalid targets",
     }
@@ -61,7 +66,9 @@ def regression_suite(config_path, directory):
             table(
                 path, fields, ([row[field] for field in fields] for row in rows), "\t"
             )
-        else:
+        elif name == "vocabulary_sentinel":
+            add_vocabulary_sentinel(inputs)
+        elif name == "mixed_mapping_targets":
             with (inputs / "CONCEPT_RELATIONSHIP.csv").open("a") as stream:
                 stream.write("11\t902\tMaps to\t\n11\t903\tMaps to\t\n")
         local_config = work / "comparison.local.toml"
@@ -88,6 +95,20 @@ def regression_suite(config_path, directory):
             "summary": summary,
             "example": examples,
         }
+    for side in ("keep", "pyhealth"):
+        original = load_results(
+            directory / "without_sentinel" / "run",
+            results["without_sentinel"]["summary"],
+        )[side]
+        sentinel = load_results(
+            directory / "vocabulary_sentinel" / "run",
+            results["vocabulary_sentinel"]["summary"],
+        )[side]
+        unchanged = bool(original and sentinel) and all(
+            equivalent(canonical(original, b), canonical(sentinel, b))
+            for b in BOUNDARIES
+        )
+        results["vocabulary_sentinel"].setdefault("unchanged", {})[side] = unchanged
     write_json(directory / "regressions.json", results)
     return results
 

@@ -26,6 +26,9 @@ def contract_fixture(side):
         {"row_id": str(i), "concept_id": c, "label": c, "root_depth": "5"}
         for i, c in enumerate(["100", "20", "300"])
     ]
+    nodes.append(
+        {"row_id": "3", "concept_id": "4274025", "label": "Root", "root_depth": "0"}
+    )
     artifacts["concepts.tsv"] = nodes
     artifacts["uncut_concepts.tsv"] = copy.deepcopy(nodes)
     artifacts["edges.tsv"] = [
@@ -60,6 +63,7 @@ def contract_fixture(side):
     ]
     return {
         "manifest": {
+            "synthetic": True,
             "patient_ids": ["p1", "p2", "p3", "empty"],
             "duplicate_rows_collapsed": 1,
             "row_concept_ids": ["100", "20", "300"],
@@ -122,8 +126,7 @@ class ComparisonTest(unittest.TestCase):
                 self.pyhealth = contract_fixture("pyhealth")
                 mutate(self.pyhealth["artifacts"])
                 result = self.compare()
-                self.assertEqual(result[boundary]["status"], "different")
-                self.assertTrue(result[boundary]["differences"])
+                self.assertIn(result[boundary]["status"], ("different", "error"))
                 with self.assertRaises(AssertionError):
                     assert_required({"boundaries": result})
 
